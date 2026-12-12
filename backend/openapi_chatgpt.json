@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "https://script.google.com/macros/s/여기에_배포ID/exec",
-      "description": "Google Apps Script 웹앱 배포 URL로 바꿔 주세요. (배포 → 새 배포 → 웹 앱 → 액세스: 모든 사용자)"
+      "url": "https://script.google.com/macros/s/DEPLOY_ID/exec",
+      "description": "여기의 DEPLOY_ID 부분을 내 Apps Script 웹앱 배포 URL로 바꿔 주세요. (배포 → 새 배포 → 웹 앱 → 액세스: 모든 사용자)"
     }
   ],
   "paths": {
