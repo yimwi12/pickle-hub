@@ -397,6 +397,10 @@
         <li><b>배포 → 새 배포 → 유형: 웹 앱</b>, 실행: <b>나</b>, 액세스 권한: <b>모든 사용자</b>로 배포하고 나오는 <code>.../exec</code> URL을 복사합니다.</li>
         <li>이 페이지 <b>⚙️ 설정 → API 주소</b>에 붙여넣고 저장하면 배지가 <b>연결됨</b>으로 바뀝니다. AI에게는 <code>?api=URL</code>이 붙은 링크를 주면 됩니다.</li>
       </ol>
+      <div class="row">
+        <button class="btn sm primary" id="btnCopyGs">📋 Code.gs 전체 복사</button>
+        <span class="hint" style="font-size:11.5px;color:var(--muted)">누르면 Apps Script에 그대로 붙여넣을 코드가 복사됩니다.</span>
+      </div>
 
       <h3>2. 방 코드</h3>
       <div class="pre"><pre id="roomTable"></pre></div>
@@ -1143,6 +1147,14 @@
     var id = b.getAttribute("data-copy");
     var node = document.getElementById(id);
     if(node) copyText(node.textContent);
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#btnCopyGs");
+    if(!b) return;
+    fetch("backend/Code.gs", { cache:"no-store" })
+      .then(function(r){ return r.text(); })
+      .then(function(t){ copyText(t); })
+      .catch(function(){ toast("GitHub의 backend/Code.gs 를 열어 복사해 주세요"); });
   });
 
   // ───────── 시작 ─────────
