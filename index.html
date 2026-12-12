@@ -72,9 +72,9 @@
   .room:hover{background:rgba(124,92,255,.10);color:#fff}
   .room.active{background:linear-gradient(90deg,rgba(124,92,255,.28),rgba(59,130,246,.12));color:#fff;box-shadow:inset 0 0 0 1px rgba(124,92,255,.35)}
   .room .ico{font-size:17px;width:22px;text-align:center;flex:0 0 22px}
-  .room .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .room .sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .room .txtcol{min-width:0;flex:1}
+  .room .nm{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .room .sub{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .room .txtcol{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
   .sidebar-foot{display:flex;gap:8px;padding:4px 4px 0;border-top:1px solid var(--line);padding-top:12px}
   .mini{
     flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
