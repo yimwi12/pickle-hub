@@ -762,6 +762,8 @@
         try{ path = new URL(safe).pathname; }catch(e){}
         card = '<a class="linkcard" href="'+safe+'" target="_blank" rel="noopener">'
              + '<span class="host">'+esc(host)+'</span><span class="path">'+esc(path)+'</span></a>';
+      }else if(isImageUrl(safe)){
+        card = '<img src="'+safe+'" alt="이미지" loading="lazy" />';
       }
       return '<a href="'+safe+'" target="_blank" rel="noopener">'+esc(safe)+'</a>'+trail+card;
     });

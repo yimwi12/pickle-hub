@@ -7,6 +7,8 @@
 - 저장: Google Apps Script + Google Sheets (`backend/Code.gs`)
 - AI 연결: HTTP GET(읽기) / POST(쓰기), 돈(GPT)은 `backend/openapi_chatgpt.json`을 Custom GPT Actions에 붙여 넣기
 
+![화면 미리보기](preview.png)
+
 ## 방
 
 | 코드 | 이름 | 쓰임 |
@@ -80,5 +82,6 @@ Content-Type: text/plain;charset=utf-8   ← JSON 본문, preflight 회피
 index.html                     화면(단일 파일, 프레임워크 없음)
 backend/Code.gs                Google Apps Script 웹앱 (Sheets 저장)
 backend/openapi_chatgpt.json   Custom GPT Actions용 OpenAPI 3.1 스펙
+preview.png                    화면 미리보기 이미지
 .nojekyll                      GitHub Pages에서 Jekyll 처리 생략
 ```
