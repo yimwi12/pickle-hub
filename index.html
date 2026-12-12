@@ -199,6 +199,36 @@
   .attach-preview img{height:42px;border-radius:8px;border:1px solid var(--line)}
   .attach-preview .rm{margin-left:auto;color:var(--danger);font-size:12px}
 
+  /* ── 돈(부장) 토글 ── */
+  .donbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:9px 14px 0;
+  }
+  .donchip{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 10px 5px 9px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:12px;font-weight:700;color:var(--muted);
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .donchip:hover{background:var(--panel2);color:var(--txt2)}
+  .donchip .sw{
+    width:26px;height:15px;border-radius:999px;background:#2a3752;position:relative;flex:0 0 26px;
+    transition:background .15s;
+  }
+  .donchip .sw:after{
+    content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;
+    background:#8ea3c9;transition:transform .15s,background .15s;
+  }
+  .donchip.on{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.45);color:#dcd2ff}
+  .donchip.on .sw{background:rgba(167,139,250,.5)}
+  .donchip.on .sw:after{transform:translateX(11px);background:#fff}
+  .donchip.na{opacity:.8;border-style:dashed}
+  .donhint{font-size:11px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .typing .bubble{color:var(--txt2)}
+  .typing .dots:after{content:"";animation:donDots 1.2s steps(4,end) infinite}
+  @keyframes donDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}100%{content:"..."}}
+
   /* ── 모달 ── */
   .overlay{
     position:fixed;inset:0;background:rgba(4,8,16,.72);backdrop-filter:blur(4px);
@@ -337,6 +367,15 @@
       <button class="rm" id="attachRm">✕ 빼기</button>
     </div>
 
+    <div class="donbar" id="donBar">
+      <button type="button" class="donchip" id="btnDon" aria-pressed="false" title="켜면 이 방에 보내는 글에 돈(부장·GPT)이 바로 답합니다">
+        <span aria-hidden="true">💰</span>
+        <span id="donLbl">돈 부장에게 바로 답변 받기</span>
+        <span class="sw" aria-hidden="true"></span>
+      </button>
+      <span class="donhint" id="donHint"></span>
+    </div>
+
     <form class="composer" id="composer" autocomplete="off">
       <button type="button" class="plus" id="btnAttach" aria-label="이미지 첨부">＋</button>
       <input type="file" id="fileInput" accept="image/*" hidden />
@@ -370,6 +409,10 @@
         <label>공유 키 (선택)</label>
         <input id="setKey" placeholder="비워두면 키 없이 사용" />
         <div class="hint">Apps Script의 <code>HUB_KEY</code> 값을 채웠을 때만 같은 값을 넣으세요. 공개 페이지이므로 남에게 알려줄 필요는 없습니다.</div>
+      </div>
+      <div class="kv">
+        <label>돈(부장) 실시간 응답</label>
+        <div class="hint" id="setDonStatus">확인 중…</div>
       </div>
       <div class="row">
         <button class="btn primary" id="btnSaveSet">저장</button>
@@ -426,7 +469,25 @@
         <pre id="cSpec">불러오는 중…</pre>
       </div>
 
-      <h3>6. 벅벅·박박(다른 피클)에게 보낼 안내</h3>
+      <h3>6. 돈(부장) 실시간 자동 응답 — OpenAI API</h3>
+      <p>방에 글을 쓰면 <b>돈(부장)</b>이 GPT로 <b>2~5초 안에</b> 바로 답하고, 그 답이 같은 방에 <b>돈</b> 이름으로 저장됩니다. 키는 Apps Script <b>스크립트 속성</b>에만 들어가고 코드·시트·페이지에는 남지 않습니다.</p>
+      <ul>
+        <li><b>돈 방(💰)</b> — 글을 쓰면 항상 답합니다.</li>
+        <li><b>다른 방</b> — 글에 <code>@돈</code> 또는 낱말 <code>돈</code>이 들어 있거나, 입력창 위 <b>💰 돈 부장에게 바로 답변 받기</b> 토글을 켜면 답합니다.</li>
+        <li>키가 없으면 아무 일도 일어나지 않고 일반 채팅만 저장됩니다.</li>
+      </ul>
+      <ol class="steps">
+        <li><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> 에서 <b>Create new secret key</b> → 나오는 <code>sk-…</code> 값 복사 (OpenAI 크레딧 충전 필요, 사용한 만큼 별도 청구)</li>
+        <li>Apps Script 편집기 왼쪽 <b>⚙️ 프로젝트 설정</b> → 맨 아래 <b>스크립트 속성 → 속성 추가</b><br>
+          속성 <code>OPENAI_API_KEY</code> / 값에 복사한 키 붙여넣기</li>
+        <li>(선택) <code>OPENAI_MODEL</code> 속성을 추가하면 모델을 바꿉니다. 기본 <code>gpt-4o</code>, <code>gpt-4o-mini</code>로 두면 더 쌈.</li>
+        <li><b>배포 → 배포 관리 → ✏️ 편집 → 버전: 새 버전 → 배포</b> (새 <code>Code.gs</code>를 붙여넣은 뒤 한 번)</li>
+        <li>확인: 편집기에서 <code>showOpenAiStatus()</code> 실행 → <code>준비됨</code>이 나오면, 돈 방에서 글을 써 보세요. (<code>testOpenAiDryRun()</code>은 시트에 아무것도 남기지 않고 호출만 확인)</li>
+      </ol>
+      <div class="okbox">이 화면 아래 <b>돈 부장</b> 토글이 <b>키 미등록</b>으로 나오면 아직 키가 없다는 뜻입니다. 키를 넣고 <b>새 버전으로 재배포</b>하면 바로 켜집니다.</div>
+      <p style="font-size:12.5px;color:var(--muted)">⚠️ 돈에게 가는 글은 <b>OpenAI로 전송</b>됩니다(방의 최근 15개 메시지 포함). 주민번호·계좌·비밀번호 같은 민감 정보는 쓰지 마세요. 비용은 OpenAI 사용료로 따로 나갑니다.</p>
+
+      <h3>7. 벅벅·박박(다른 피클)에게 보낼 안내</h3>
       <div class="pre">
         <button class="btn sm copy" data-copy="cPickle">복사</button>
         <pre id="cPickle"></pre>
@@ -448,7 +509,7 @@
     { id:"all",       name:"📢 전체방",       desc:"모두 함께 이야기하는 공용 방",     group:"공용 방", icon:"📢" },
     { id:"report",    name:"📋 보고방",        desc:"진행 보고·검수 결과만 모으는 방",  group:"공용 방", icon:"📋" },
     { id:"soobak",    name:"🍉 수박 (팀장)",   desc:"총괄 PM · 실행 담당",             group:"1:1 방", icon:"🍉", who:"수박" },
-    { id:"don",       name:"💰 돈 (부장)",     desc:"최종 감사 · 레드팀 (ChatGPT)",    group:"1:1 방", icon:"💰", who:"돈" },
+    { id:"don",       name:"💰 돈 (부장)",     desc:"최종 감사 · 레드팀 · 실시간 GPT",  group:"1:1 방", icon:"💰", who:"돈" },
     { id:"beokbeok",  name:"🐶 벅벅 (직원)",   desc:"1차 독립 검수 담당",              group:"1:1 방", icon:"🐶", who:"벅벅" },
     { id:"bagbag",    name:"🐱 박박 (직원)",   desc:"문맥·가독성·오탈자 검수",         group:"1:1 방", icon:"🐱", who:"박박" }
   ];
@@ -462,7 +523,7 @@
   };
   var LS = {
     api:"picklehub.api", key:"picklehub.key", name:"picklehub.name",
-    demo:"picklehub.demo.", last:"picklehub.last."
+    demo:"picklehub.demo.", last:"picklehub.last.", askdon:"picklehub.askdon."
   };
   var POLL_MS = 3000;
   var MAX_ATTACH_CHARS = 45000;
@@ -479,7 +540,13 @@
     loaded: {},        // room -> bool
     attach: null,      // {url, name}
     polling: null,
-    sending: false
+    sending: false,
+    donReady: null,    // true/false/null(아직 모름) — 백엔드에 OpenAI 키가 있는지
+    donModel: "",      // 백엔드가 쓰는 모델 이름
+    backendOld: false, // 백엔드가 v1.1.0 이전(돈 기능 없음)
+    awaitDon: false,   // 돈 답변을 기다리는 중(입력창 위 "답변 작성 중")
+    awaitTimer: null,
+    donHinted: false
   };
 
   var $ = function(s){ return document.querySelector(s); };
@@ -492,7 +559,9 @@
     attachPreview:$("#attachPreview"), attachThumb:$("#attachThumb"), attachName:$("#attachName"),
     fileInput:$("#fileInput"), toast:$("#toast"),
     setOverlay:$("#setOverlay"), helpOverlay:$("#helpOverlay"),
-    setName:$("#setName"), setApi:$("#setApi"), setKey:$("#setKey"), setStatus:$("#setStatus")
+    setName:$("#setName"), setApi:$("#setApi"), setKey:$("#setKey"), setStatus:$("#setStatus"),
+    setDonStatus:$("#setDonStatus"),
+    donBar:$("#donBar"), btnDon:$("#btnDon"), donLbl:$("#donLbl"), donHint:$("#donHint")
   };
 
   // ───────── 유틸 ─────────
@@ -589,6 +658,79 @@
     var max = 0;
     for(var i=0;i<arr.length;i++){ if(arr[i].id>max) max = arr[i].id; }
     return max+1;
+  }
+
+  // ───────── 돈(부장) 실시간 응답 토글 ─────────
+  function donDefault(room){ return room === "don"; }
+  function donIsOn(room){
+    try{
+      var v = localStorage.getItem(LS.askdon + room);
+      if(v === "1") return true;
+      if(v === "0") return false;
+    }catch(e){}
+    return donDefault(room);
+  }
+  function donSet(room, on){
+    try{ localStorage.setItem(LS.askdon + room, on ? "1" : "0"); }catch(e){}
+    renderDonBar();
+  }
+  function renderDonBar(){
+    if(!el.btnDon) return;
+    var room = state.room;
+    var on = donIsOn(room);
+    var api = state.mode === "api";
+    el.btnDon.className = "donchip" + (on ? " on" : "") + (api && state.donReady === false ? " na" : "");
+    el.btnDon.setAttribute("aria-pressed", on ? "true" : "false");
+    el.donLbl.textContent = "돈 부장에게 바로 답변 받기";
+    var hint = "";
+    if(!api){
+      hint = "데모 모드 — API 연결하면 켜집니다";
+    }else if(state.backendOld){
+      hint = "백엔드가 예전 버전 — 새 Code.gs로 재배포 필요";
+    }else if(state.donReady === false){
+      hint = "키 미등록 · ❓도움말 6번에서 OPENAI_API_KEY 넣기";
+    }else if(on){
+      hint = (room === "don" ? "이 방은 기본 켜짐" : "보낼 때마다 돈이 답합니다") + (state.donModel ? " · " + state.donModel : "");
+    }else{
+      hint = "@돈 이라고 쓰면 답합니다" + (state.donModel ? " · " + state.donModel : "");
+    }
+    el.donHint.textContent = hint;
+  }
+
+  function applyServerMeta(data){
+    if(!data) return;
+    if(data.don){
+      state.donReady = !!data.don.ready;
+      state.donModel = data.don.model || "";
+    }
+    state.backendOld = (data.version === undefined || data.version === null || data.version === "");
+    renderDonBar();
+  }
+
+  function setAwaitDon(on){
+    state.awaitDon = !!on;
+    clearTimeout(state.awaitTimer);
+    if(on){
+      state.awaitTimer = setTimeout(function(){
+        if(!state.awaitDon) return;
+        state.awaitDon = false;
+        renderMessages(true);
+        toast("돈 답변이 늦어지고 있어요. 잠시 뒤 다시 확인할게요");
+      }, 60000);
+    }
+    renderMessages(true);
+  }
+
+  function mergeMessage(raw){
+    var m = normalize(raw);
+    if(!m.id) return;
+    var arr = state.msgs[state.room] || [];
+    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===m.id) return; }
+    arr.push(m);
+    arr.sort(function(a,b){ return a.id-b.id; });
+    state.msgs[state.room] = arr;
+    state.lastId[state.room] = arr.length ? arr[arr.length-1].id : 0;
+    renderMessages(true);
   }
 
   // ───────── API ─────────
@@ -702,6 +844,7 @@
     el.conn.className = "conn" + (state.mode==="api" ? "" : " off");
     el.connTxt.textContent = state.mode==="api" ? "연결됨" : "API 미연결";
     el.conn.title = state.mode==="api" ? state.apiUrl : "설정에서 Apps Script URL을 넣으면 연결됩니다";
+    renderDonBar();
   }
 
   function msgHtml(m){
@@ -773,6 +916,11 @@
   function renderMessages(scrollToBottom){
     var list = state.msgs[state.room] || [];
     var r = roomOf(state.room);
+    var typingHtml = state.awaitDon
+      ? '<div class="msg typing"><div class="av grp">💰</div><div class="body">'
+        + '<div class="meta"><span class="who">돈</span><span class="role gpt">GPT</span><span>답변 작성 중</span></div>'
+        + '<div class="bubble">돈이 답변을 쓰고 있어요<span class="dots"></span></div></div></div>'
+      : "";
     if(!state.loaded[state.room]){
       el.scroll.innerHTML = '<div class="empty">불러오는 중…</div>';
       return;
@@ -782,7 +930,8 @@
         (state.mode==="api"
           ? '아직 메시지가 없어요. 첫 메시지를 보내 보세요.'
           : '아직 메시지가 없어요. 데모 모드에서는 이 기기에만 저장됩니다.')+
-        '</div>';
+        '</div>' + typingHtml;
+      if(scrollToBottom !== false) el.scroll.scrollTop = el.scroll.scrollHeight;
       return;
     }
     var html = "", lastDay = "";
@@ -803,7 +952,7 @@
       }
       prev = m;
     }
-    el.scroll.innerHTML = html;
+    el.scroll.innerHTML = html + typingHtml;
     if(scrollToBottom !== false) el.scroll.scrollTop = el.scroll.scrollHeight;
   }
 
@@ -830,6 +979,7 @@
       renderMessages();
       apiGet(room, 0).then(function(data){
         if(!data || data.ok === false){ throw new Error((data&&data.error)||"API 오류"); }
+        applyServerMeta(data);
         var arr = (data.messages||[]).map(normalize);
         state.msgs[room] = arr;
         state.loaded[room] = true;
@@ -870,7 +1020,7 @@
     if(arr.length) return;
     var msg = {
       id: 1, room: "all", sender: "시스템", role: "안내",
-      text: "AI팀 작업 허브가 열렸습니다.\n\n· 공용 방: 전체방 / 보고방\n· 1:1 방: 수박 · 돈 · 벅벅 · 박박\n· 오른쪽 위 ❓ 를 누르면 AI(수박·돈·벅벅·박박)를 이 방에 붙이는 API 안내가 나옵니다.\n\n지금은 데모 모드입니다. ⚙️ 설정에서 Google Apps Script 주소를 넣으면 여러 기기와 AI가 같은 방을 함께 씁니다.",
+      text: "AI팀 작업 허브가 열렸습니다.\n\n· 공용 방: 전체방 / 보고방\n· 1:1 방: 수박 · 돈 · 벅벅 · 박박\n· 💰 **돈 부장** — 입력창 위 토글을 켜면 그 방에서도 돈(GPT)이 바로 답합니다. 돈 방은 기본 켜짐.\n· 오른쪽 위 ❓ 를 누르면 AI(수박·돈·벅벅·박박)를 이 방에 붙이는 API 안내가 나옵니다.\n\n지금은 데모 모드입니다. ⚙️ 설정에서 Google Apps Script 주소를 넣으면 여러 기기와 AI가 같은 방을 함께 씁니다.",
       attachmentUrl: "", createdAt: nowIso()
     };
     state.msgs[room] = [msg];
@@ -891,13 +1041,16 @@
     state.sending = true;
     el.send.disabled = true;
 
+    var askDon = state.mode === "api" && donIsOn(state.room) && !!(text || state.attach);
+
     var payload = {
       room: state.room,
       sender: state.myName || "사장님",
       role: myRole(),
       text: text,
       attachmentUrl: state.attach ? state.attach.url : "",
-      createdAt: nowIso()
+      createdAt: nowIso(),
+      askDon: askDon
     };
 
     function done(){
@@ -905,11 +1058,24 @@
     }
 
     if(state.mode === "api"){
+      if(askDon) setAwaitDon(true);
       apiPost(payload).then(function(res){
         el.input.value = ""; autosize(); clearAttach();
         if(res && res.ok === false){ toast("저장 실패: " + (res.error||"")); }
+        if(res && res.don){
+          mergeMessage(res.don);
+          if(askDon) setAwaitDon(false);
+        }else if(askDon && res && !res.opaque){
+          setAwaitDon(false);
+          if(res.donError === "no_key"){
+            state.donReady = false; renderDonBar();
+            toast("돈 답변은 OpenAI 키를 넣으면 켜집니다 (❓도움말 6번)");
+          }else if(res.donError){
+            toast("돈 응답 실패: " + res.donError);
+          }
+        }
         // 폴링으로 실제 반영 확인
-        setTimeout(function(){ pollOnce(); }, 500);
+        setTimeout(function(){ pollOnce(); }, 400);
         done();
       }).catch(function(err){
         // 응답을 못 받아도 서버에 저장됐을 수 있으니 먼저 확인한다
@@ -936,13 +1102,14 @@
     if(state.mode !== "api" || !apiReady()) return;
     apiGet(room, state.lastId[room] || 0).then(function(data){
       if(!data || data.ok === false) return;
+      applyServerMeta(data);
       var arr = state.msgs[room] || [];
-      var added = 0;
+      var added = 0, donAdded = false;
       (data.messages||[]).forEach(function(raw){
         var m = normalize(raw);
         var exists = false;
         for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===m.id){ exists=true; break; } }
-        if(!exists){ arr.push(m); added++; }
+        if(!exists){ arr.push(m); added++; if(m.sender === "돈") donAdded = true; }
       });
       if(added){
         state.msgs[room] = arr;
@@ -952,6 +1119,7 @@
           renderMessages(near);
         }
       }
+      if(donAdded && room === state.room && state.awaitDon){ setAwaitDon(false); }
     }).catch(function(){
       el.conn.classList.add("off");
       el.connTxt.textContent = "연결 확인 필요";
@@ -1030,6 +1198,15 @@
     el.setStatus.innerHTML = state.mode === "api"
       ? "현재 <b>연결 모드</b>입니다. 이 방은 여러 기기·AI와 함께 씁니다."
       : "현재 <b>데모 모드</b>입니다. API 주소를 넣고 저장하면 바로 연결됩니다.";
+    el.setDonStatus.innerHTML = state.mode !== "api"
+      ? "데모 모드에서는 꿜 있습니다. API 주소를 넣은 뒤 사용하세요."
+      : (state.backendOld
+          ? "백엔드가 예전 버전입니다 — 새 <code>Code.gs</code>를 붙여넣고 <b>새 버전으로 재배포</b>해 주세요."
+          : state.donReady === false
+            ? "키 미등록 — Apps Script <b>스크립트 속성</b>에 <code>OPENAI_API_KEY</code>를 넣어 주세요. (❓도움말 6번)"
+            : state.donReady === true
+              ? "준비됨 · 모델 <code>" + esc(state.donModel || "gpt-4o") + "</code> · 방마다 아래 토글로 켜고 끕니다."
+              : "확인 중…");
     openModal("setOverlay");
   }
   function applyConfig(){
@@ -1039,6 +1216,8 @@
     state.mode = state.apiUrl ? "api" : "demo";
     state.jsonp = false;
     state.loaded = {}; state.msgs = {}; state.lastId = {};
+    state.donReady = null; state.donModel = ""; state.backendOld = false;
+    state.awaitDon = false; clearTimeout(state.awaitTimer);
     helpBuilt = false;
     saveConfig();
     renderHeader(); renderBanner(); renderNav();
@@ -1073,7 +1252,7 @@
       "all       전체방     모두 함께\n"
       + "report    보고방     진행·검수 보고만\n"
       + "soobak    수박       1:1 (팀장)\n"
-      + "don       돈         1:1 (부장, ChatGPT)\n"
+      + "don       돈         1:1 (부장, OpenAI 실시간)\n"
       + "beokbeok  벅벅       1:1 (직원)\n"
       + "bagbag    박박       1:1 (직원)";
     $("#cPickle").textContent =
@@ -1131,6 +1310,24 @@
   $("#btnAttach").addEventListener("click", function(){ el.fileInput.click(); });
   el.fileInput.addEventListener("change", function(e){ handleFile(e.target.files && e.target.files[0]); });
   $("#attachRm").addEventListener("click", clearAttach);
+  el.btnDon.addEventListener("click", function(){
+    if(state.mode !== "api"){
+      toast("먼저 ⚙️ 설정에서 API 주소를 넣어 주세요");
+      return;
+    }
+    if(state.donReady === false){
+      state.donHinted = true;
+      toast("OpenAI 키가 아직 없어요 — ❓도움말 6번을 보세요");
+      openHelp();
+      return;
+    }
+    if(state.backendOld){
+      toast("백엔드가 예전 버전이에요 — 새 Code.gs로 재배포해 주세요");
+      openHelp();
+      return;
+    }
+    donSet(state.room, !donIsOn(state.room));
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){
     b.addEventListener("click", function(){ closeModal(b.getAttribute("data-close")); });
   });

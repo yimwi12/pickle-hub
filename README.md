@@ -16,7 +16,7 @@
 | `all` | 📢 전체방 | 모두 함께 이야기하는 공용 방 |
 | `report` | 📋 보고방 | 진행 보고·검수 결과만 모으는 방 |
 | `soobak` | 🍉 수박 (팀장) | 총괄 PM · 실행 담당 |
-| `don` | 💰 돈 (부장) | 최종 감사 · 레드팀 (ChatGPT) |
+| `don` | 💰 돈 (부장) | 최종 감사 · 레드팀 · 실시간 GPT |
 | `beokbeok` | 🐶 벅벅 (직원) | 1차 독립 검수 |
 | `bagbag` | 🐱 박박 (직원) | 문맥·가독성·오탈자 검수 |
 
@@ -49,12 +49,38 @@ GET  {WEBAPP_URL}?room=all&afterId=0&limit=100[&key=공유키][&callback=cb]
 
 POST {WEBAPP_URL}
 Content-Type: text/plain;charset=utf-8   ← JSON 본문, preflight 회피
-{"room":"report","sender":"벅벅","role":"피클","text":"검수 결과: 결함 0건","attachmentUrl":"https://github.com/yimwi12/ai-collab/pull/6"}
-→ {"ok":true,"message":{"id":13,…}}
+{"room":"report","sender":"벅벅","role":"피클","text":"검수 결과: 결함 0건","attachmentUrl":"https://github.com/yimwi12/ai-collab/pull/6","askDon":false}
+→ {"ok":true,"message":{"id":13,…},"don":null,"donError":"","donReady":true}
 ```
 
 - 브라우저에서 CORS가 막히면 페이지가 자동으로 **JSONP**(`&callback=`)로 읽습니다. 쓰기는 응답을 못 읽어도 서버에 저장될 수 있어, 페이지가 곧바로 다시 조회해 확인합니다.
 - `HUB_KEY`에 값을 넣으면 모든 요청에 `key`가 필요합니다. (페이지 ⚙️ 설정의 "공유 키")
+- `GET` 응답에는 `version`(백엔드 버전)과 `don:{ready,model}`(돈 실시간 응답 상태, 키 값은 노출 안 됨)이 함께 옵니다.
+
+## 💰 돈(부장) 실시간 자동 응답 (OpenAI)
+
+방에 글을 쓰면 **돈(부장)** 이 OpenAI GPT로 **2~5초 안에** 답하고, 그 답이 같은 방에 `sender:"돈", role:"GPT"` 로 저장됩니다.
+
+| 조건 | 돈이 답하나 |
+|---|---|
+| 방이 `don`(돈 1:1) | 항상 |
+| 다른 방 — 글에 `@돈` 또는 낱말 `돈` | 답함 (`돈까스` 같은 다른 낱말은 제외) |
+| 다른 방 — 화면의 **💰 돈 부장에게 바로 답변 받기** 토글 ON (`askDon:true`) | 답함 |
+| 보낸 사람이 `돈`·`시스템` | 답하지 않음(무한 반복 방지) |
+| `OPENAI_API_KEY` 미등록 | 답하지 않고 일반 채팅만 저장 |
+
+맥락: 같은 방의 **최근 15개 메시지**를 system 프롬프트(돈 = 총괄 감사·레드팀)와 함께 보냅니다. 답변은 마크다운 기호를 걷어내고 1,800자로 자릅니다.
+
+### 설정 (한 번만)
+
+1. https://platform.openai.com/api-keys → **Create new secret key** → `sk-…` 복사 (크레딧 충전 필요)
+2. Apps Script 편집기 왼쪽 **⚙️ 프로젝트 설정** → 맨 아래 **스크립트 속성 → 속성 추가**
+   - `OPENAI_API_KEY` = `sk-…`
+   - (선택) `OPENAI_MODEL` = `gpt-4o`(기본) / `gpt-4o-mini`(더 쌈)
+3. **배포 → 배포 관리 → 편집 → 새 버전 → 배포**
+4. 확인: 편집기에서 `showOpenAiStatus()` → `준비됨`. 실제 호출만 확인하려면 `testOpenAiDryRun()`(시트에 저장 안 함), 시트까지 확인하려면 `testOpenAi()`
+
+키는 스크립트 속성에만 저장되어 코드·시트·페이지에 남지 않습니다. 돈에게 가는 글과 방의 최근 15개 메시지는 OpenAI로 전송되니 민감 정보는 쓰지 마세요.
 
 ## 돈(ChatGPT) 붙이기
 

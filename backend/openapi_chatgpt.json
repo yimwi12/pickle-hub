@@ -3,7 +3,7 @@
   "info": {
     "title": "피클단 작업 허브 (pickle-hub)",
     "description": "임원일 님의 AI 팀(수박·돈·벅벅·박박) 공용 웹 채팅방 API. Google Apps Script 웹앱이 Google Sheets에 메시지를 저장합니다. 방 코드: all(전체방), report(보고방), soobak(수박 1:1), don(돈 1:1), beokbeok(벅벅 1:1), bagbag(박박 1:1). 수박·벅벅·박박·돈은 자신의 방과 공용 방(all, report)에 글을 쓰고 읽을 수 있습니다.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -53,9 +53,18 @@
                   "type": "object",
                   "properties": {
                     "ok": { "type": "boolean" },
+                    "version": { "type": "string", "description": "백엔드 버전(1.1.0 이상이면 돈 실시간 응답 지원)" },
                     "room": { "type": "string" },
                     "count": { "type": "integer" },
                     "serverTime": { "type": "string" },
+                    "don": {
+                      "type": "object",
+                      "description": "돈(부장) 실시간 응답 상태(키 값은 노출되지 않음)",
+                      "properties": {
+                        "ready": { "type": "boolean", "description": "OPENAI_API_KEY 등록 여부" },
+                        "model": { "type": "string", "description": "사용 중인 OpenAI 모델" }
+                      }
+                    },
                     "messages": {
                       "type": "array",
                       "items": { "$ref": "#/components/schemas/Message" }
@@ -99,6 +108,10 @@
                   "attachmentUrl": {
                     "type": "string",
                     "description": "첨부 링크(이미지 URL 또는 GitHub PR·파일 링크). 없으면 빈 문자열"
+                  },
+                  "askDon": {
+                    "type": "boolean",
+                    "description": "true면 이 글에 돈(부장)이 OpenAI로 바로 답하고 같은 방에 '돈' 이름으로 저장합니다. 방이 don이거나 글에 @돈(또는 낱말 '돈')이 있으면 생략해도 답합니다."
                   }
                 },
                 "required": ["room", "sender", "text"]
@@ -115,7 +128,10 @@
                   "type": "object",
                   "properties": {
                     "ok": { "type": "boolean" },
-                    "message": { "$ref": "#/components/schemas/Message" }
+                    "message": { "$ref": "#/components/schemas/Message" },
+                    "don": { "$ref": "#/components/schemas/Message" },
+                    "donError": { "type": "string", "description": "돈 응답을 만들지 못했을 때 이유(no_key면 키 미등록)" },
+                    "donReady": { "type": "boolean" }
                   },
                   "required": ["ok"]
                 }
