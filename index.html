@@ -138,7 +138,6 @@
   .body{max-width:min(78%,640px);min-width:0;display:flex;flex-direction:column;gap:4px}
   .mine .body{align-items:flex-end}
   .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
-  .msg.mine .meta{flex-direction:row-reverse}
   .who{font-weight:700;color:var(--txt);font-size:12.5px}
   .role{font-size:10.5px;font-weight:700;padding:1.5px 7px;border-radius:6px;letter-spacing:.02em}
   .role.owner{background:rgba(242,193,78,.18);color:var(--gold);border:1px solid rgba(242,193,78,.3)}
@@ -709,10 +708,17 @@
     var out = '<div class="msg'+(me?' mine':'')+'">';
     out += '<div class="av '+p.cls+'">'+esc(p.face)+'</div>';
     out += '<div class="body">';
-    out += '<div class="meta"><span class="who">'+esc(m.sender||"알 수 없음")+'</span>';
-    if(roleTxt) out += '<span class="role '+roleCls+'">'+esc(roleTxt)+'</span>';
-    if(me) out += '<span>나</span>';
-    out += '<span>'+esc(hhmm(m.createdAt))+'</span></div>';
+    out += '<div class="meta">';
+    if(me){
+      out += '<span>'+esc(hhmm(m.createdAt))+'</span>';
+      if(roleTxt) out += '<span class="role '+roleCls+'">'+esc(roleTxt)+'</span>';
+      out += '<span>나</span>';
+    }else{
+      out += '<span class="who">'+esc(m.sender||"알 수 없음")+'</span>';
+      if(roleTxt) out += '<span class="role '+roleCls+'">'+esc(roleTxt)+'</span>';
+      out += '<span>'+esc(hhmm(m.createdAt))+'</span>';
+    }
+    out += '</div>';
     out += bodyHtml(m);
     out += '</div></div>';
     return out;
@@ -1027,6 +1033,7 @@
     state.mode = state.apiUrl ? "api" : "demo";
     state.jsonp = false;
     state.loaded = {}; state.msgs = {}; state.lastId = {};
+    helpBuilt = false;
     saveConfig();
     renderHeader(); renderBanner(); renderNav();
     loadRoom(state.room, true);
